@@ -1,0 +1,20 @@
+from sqlalchemy import Column, DateTime, String, func
+from sqlalchemy.orm import declarative_base, relationship
+
+Base = declarative_base()
+
+
+class UserModel(Base):
+    id = Column(String, primary_key=True, default=func.cuid())
+    name = Column(String, nullable=False)
+    email = Column(String, unique=True, nullable=False)
+    password = Column(String, nullable=False)
+    telegram_chat_id = Column(String, nullable=True)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
+    updated_at = Column(
+        DateTime, default=func.now(), onupdate=func.now(), nullable=False
+    )
+    categories = relationship("Category", back_populates="user")
+
+    def __repr__(self):
+        return f"<User(id='{self.id}', name='{self.name}', email='{self.email}')>"
