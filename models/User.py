@@ -1,7 +1,6 @@
 from sqlalchemy import Column, DateTime, String, func
-from sqlalchemy.orm import declarative_base, relationship
-
-Base = declarative_base()
+from sqlalchemy.orm import relationship
+from db.database import Base
 
 
 class UserModel(Base):
