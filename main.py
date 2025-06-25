@@ -1,4 +1,3 @@
-import asyncio
 import os
 from datetime import datetime
 from scripts.telegram_notification import send_notification
@@ -17,12 +16,12 @@ def start_telegram_bot():
     app.add_handler(CommandHandler("connect", connect))
 
     # Schedule task
-    t = datetime.time(hour=7, minute=30, second=00)
-    queue = app.job_queue.run_daily(send_notification, t, days=tuple(range(5)))
+    # t = datetime.time(hour=7, minute=30, second=00)
+    app.job_queue.run_repeating(send_notification, interval=60, first=5)
 
     app.run_polling()
 
 
 if __name__ == "__main__":
-    # start_telegram_bot()
-    asyncio.run(send_notification())
+    start_telegram_bot()
+    # asyncio.run(send_notification())
