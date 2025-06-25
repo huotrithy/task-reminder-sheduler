@@ -1,3 +1,4 @@
+import uuid
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, func
 from sqlalchemy.orm import relationship
 from db.database import Base
@@ -10,7 +11,7 @@ class Category(Base):
     category_name = Column(String, nullable=False)
     is_delete = Column(Boolean, default=False, nullable=False)
 
-    user_id = Column(String, ForeignKey("user.id"), nullable=True)
+    user_id = Column(String, ForeignKey("user.id"), nullable=False)
     user = relationship("User", back_populates="categories")
 
     tasks = relationship("Task", back_populates="category")

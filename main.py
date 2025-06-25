@@ -1,6 +1,7 @@
+import asyncio
 import os
 from datetime import datetime
-from scheduler.scripts.telegram_notification import send_notification
+from scripts.telegram_notification import send_notification
 from scripts.bot_command import start, help, connect
 from telegram.ext import ApplicationBuilder, CommandHandler
 from dotenv import load_dotenv
@@ -23,4 +24,5 @@ def start_telegram_bot():
 
 
 if __name__ == "__main__":
-    start_telegram_bot()
+    # start_telegram_bot()
+    asyncio.run(send_notification())

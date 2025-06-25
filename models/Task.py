@@ -14,11 +14,11 @@ class Task(Base):
     deadline = Column(DateTime, nullable=False)
     is_delete = Column(Boolean, default=False, nullable=False)
     is_to_send = Column(Boolean, default=False, nullable=False)
-    created_at = Column(DateTime, default=datetime.datetime.now, nullable=False)
+    created_at = Column(DateTime, default=datetime.now, nullable=False)
     updated_at = Column(
         DateTime,
-        default=datetime.datetime.now,
-        onupdate=datetime.datetime.now,
+        default=datetime.now,
+        onupdate=datetime.now,
         nullable=False,
     )
 

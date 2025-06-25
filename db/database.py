@@ -46,7 +46,7 @@ db.connect()
 
 
 @asynccontextmanager
-async def get_session() -> AsyncGenerator[AsyncSession]:
+async def get_session() -> AsyncGenerator[AsyncSession, None]:
     session: AsyncSession
     async with db.session_maker() as session:
         try:
