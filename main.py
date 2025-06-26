@@ -1,5 +1,5 @@
 import os
-from datetime import datetime
+from datetime import time
 from scripts.telegram_notification import send_notification
 from scripts.bot_command import start, help, connect
 from telegram.ext import ApplicationBuilder, CommandHandler
@@ -16,8 +16,9 @@ def start_telegram_bot():
     app.add_handler(CommandHandler("connect", connect))
 
     # Schedule task
-    # t = datetime.time(hour=7, minute=30, second=00)
-    app.job_queue.run_repeating(send_notification, interval=60, first=5)
+    t = time(hour=7, minute=30, second=00)
+    # app.job_queue.run_repeating(send_notification, interval=60, first=5)
+    app.job_queue.run_daily(send_notification, t)
 
     app.run_polling()
 

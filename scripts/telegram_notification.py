@@ -1,6 +1,7 @@
 from datetime import datetime
 from sqlalchemy import Result
 from sqlalchemy.orm import Session, selectinload
+from telegram import Bot
 from db.database import get_session
 from sqlalchemy.future import select
 from telegram.ext import CallbackContext
@@ -24,7 +25,7 @@ async def send_notification(context: CallbackContext):
 
     user: User
     for user in users:
-        tasks_to_be_sent = []
+        tasks_to_be_sent_by_category = {}
 
         if not user.telegram_chat_id:
             continue
@@ -45,18 +46,35 @@ async def send_notification(context: CallbackContext):
                     continue
 
                 # Task to be send today
-                tasks_to_be_sent.append(task)
+                tasks_to_be_sent_by_category.setdefault(
+                    category.category_name, []
+                ).append(task)
 
-        if tasks_to_be_sent:
-            msg_lines = [f"<b>Tasks to be sent for you:</b>"]
-            for task in tasks_to_be_sent:
-                msg_lines.append(
-                    f"- <b>{task.task_name}</b> "
-                    # f"(Category: <code>{task.category.category_name}</code>, "
-                    f"Deadline: <b>{task.deadline.strftime('%Y-%m-%d %H:%M')}</b>)"
-                )
-            message = "\n".join(msg_lines)
+        telegram_bot: Bot = context.bot
 
-            await context.bot.send_message(
-                user.telegram_chat_id, message, parse_mode="HTML"
+        if tasks_to_be_sent_by_category:
+
+            chat = await telegram_bot.get_chat(user.telegram_chat_id)
+            telegram_username = chat.first_name + chat.last_name
+            telegram_message = (
+                f"Hello {telegram_username} \n"
+                "There are task that require your attention \n\n"
+            )
+
+            for (
+                category_name,
+                tasks_list_in_category,
+            ) in tasks_to_be_sent_by_category.items():
+
+                for task in tasks_list_in_category:
+
+                    msg = (
+                        f"<b>Task name</b>: <code>{task.task_name}</code> \n"
+                        f"<b>Task name</b>: <code>{category_name}</code> \n"
+                        f"<b>Deadline</b>: <code>{task.deadline.strftime('%d-%b-%Y')}</code> ({(task.deadline - today).days} days left) \n"
+                    )
+                    telegram_message += msg
+
+            await telegram_bot.send_message(
+                user.telegram_chat_id, telegram_message, parse_mode="HTML"
             )
