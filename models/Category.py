@@ -1,4 +1,4 @@
-import uuid
+import cuid
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, func
 from sqlalchemy.orm import relationship
 from db.database import Base
@@ -7,7 +7,7 @@ from db.database import Base
 class Category(Base):
     __tablename__ = "category"
 
-    id = Column(String, primary_key=True, default=lambda: str(uuid.uuid4()))
+    id = Column(String, primary_key=True, default=cuid.cuid)
     category_name = Column(String, nullable=False)
     is_delete = Column(Boolean, default=False, nullable=False)
 

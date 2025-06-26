@@ -1,4 +1,5 @@
-from sqlalchemy import Column, DateTime, Integer, String, func
+import cuid
+from sqlalchemy import Column, DateTime, Integer, String
 from sqlalchemy.orm import relationship
 from db.database import Base
 
@@ -6,7 +7,7 @@ from db.database import Base
 class User(Base):
     __tablename__ = "user"
 
-    id = Column(String, primary_key=True, default=func.cuid())
+    id = Column(String, primary_key=True, default=cuid.cuid)
     name = Column(String, nullable=False)
     email = Column(String, unique=True, nullable=False)
     password = Column(String, nullable=False)
