@@ -16,6 +16,6 @@ class NotificationHistory(Base):
 
     task_id = Column(String, ForeignKey("task.id"), nullable=False)
     task = relationship("Task", back_populates="notification_history")
-
+    
     def __repr__(self):
         return f"<NotificationHistory(id='{self.id}', task_name='{self.task_name}', send_on='{self.created_at}')>"

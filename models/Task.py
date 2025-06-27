@@ -1,6 +1,6 @@
 from datetime import datetime
 import cuid
-from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, func
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String
 from sqlalchemy.orm import relationship
 from db.database import Base
 
@@ -24,6 +24,8 @@ class Task(Base):
 
     category_id = Column(String, ForeignKey("category.id"), nullable=False)
     category = relationship("Category", back_populates="tasks")
+
+    notification_history = relationship("NotificationHistory", back_populates="task")
 
     def __repr__(self):
         return f"<Task(id='{self.id}', task_name='{self.task_name}', deadline='{self.deadline}')>"
