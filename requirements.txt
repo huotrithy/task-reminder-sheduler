@@ -3,3 +3,5 @@ requests==2.32.4
 python-dotenv==1.1.0
 SQLAlchemy==2.0.41
 asyncpg==0.30.0
+cuid==0.4
+python-telegram-bot[job-queue]

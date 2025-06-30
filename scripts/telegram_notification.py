@@ -1,5 +1,4 @@
 from datetime import datetime
-from requests import session
 from sqlalchemy import Result
 from sqlalchemy.orm import Session, selectinload
 from telegram import Bot
