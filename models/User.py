@@ -1,6 +1,6 @@
 import cuid
-from sqlalchemy import Column, DateTime, Integer, String
-from datetime import datetime
+from sqlalchemy import Column, DateTime, Integer, String, TIMESTAMP, func
+from sqlalchemy.dialects.sqlite import DATETIME
 from sqlalchemy.orm import relationship
 from db.database import Base
 
@@ -14,10 +14,8 @@ class User(Base):
     password = Column(String, nullable=False)
     telegram_chat_id = Column(String, nullable=True)
     within_days_to_send = Column(Integer, default=30, nullable=False)
-    created_at = Column(DateTime, default=datetime.now, nullable=False)
-    updated_at = Column(
-        DateTime, default=datetime.now, onupdate=datetime.now, nullable=False
-    )
+    created_at = Column(String, default=func.now(), nullable=False)
+    updated_at = Column(String, default=func.now(), onupdate=func.now(), nullable=False)
     categories = relationship("Category", back_populates="user")
 
     def __repr__(self):

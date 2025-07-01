@@ -1,10 +1,11 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from sqlalchemy import Result
 from sqlalchemy.orm import Session, selectinload
 from telegram import Bot
 from db.database import get_session
 from sqlalchemy.future import select
 from telegram.ext import CallbackContext
+import pytz
 
 from models.User import User
 from models.Category import Category
@@ -22,7 +23,9 @@ async def send_notification(context: CallbackContext):
         result: Result = await s.execute(query)
         users = result.scalars().all()
 
-    today = datetime.now()
+    phnom_penh_tz = pytz.timezone("Asia/Phnom_Penh")
+    today = datetime.now(timezone.utc)
+    today = today.astimezone(phnom_penh_tz)
 
     user: User
     for user in users:
@@ -44,7 +47,9 @@ async def send_notification(context: CallbackContext):
                     if task.is_to_send == False:
                         continue
 
-                    if (task.deadline - today).days > user.within_days_to_send:
+                    if (
+                        task.deadline.date() - today.date()
+                    ).days > user.within_days_to_send:
                         continue
 
                     # Task to be send today
