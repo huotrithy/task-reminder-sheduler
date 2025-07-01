@@ -17,8 +17,8 @@ def start_telegram_bot():
 
     # Schedule task
     t = time(hour=7, minute=30, second=00)
-    app.job_queue.run_repeating(send_notification, interval=60, first=5)
-    # app.job_queue.run_daily(send_notification, t)
+    # app.job_queue.run_repeating(send_notification, interval=60, first=5)
+    app.job_queue.run_daily(send_notification, t)
 
     app.run_polling()
 
