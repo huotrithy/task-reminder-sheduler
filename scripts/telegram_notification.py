@@ -77,7 +77,7 @@ async def send_notification(context: CallbackContext):
                     msg = (
                         f"<b>Task</b> : <code>{task['task_name']}</code> \n"
                         f"<b>Category</b> : <code>{task['category_name']}</code> \n"
-                        f"<b>Deadline</b> : <code>{task['deadline'].strftime('%d-%b-%Y')}</code> ({(task['deadline'] - today).days} days left) \n"
+                        f"<b>Deadline</b> : <code>{task['deadline'].strftime('%d-%b-%Y')}</code> ({(task['deadline'] - today).days} days left) \n\n"
                     )
                     telegram_message += msg
 
