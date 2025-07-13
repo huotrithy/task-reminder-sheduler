@@ -20,8 +20,8 @@ def start_telegram_bot():
     phnom_penh_tz = pytz.timezone("Asia/Phnom_Penh")
     t = time(hour=7, minute=30, second=00, tzinfo=phnom_penh_tz)
 
-    app.job_queue.run_repeating(send_notification, interval=5, first=5)
-    # app.job_queue.run_daily(send_notification, t)
+    # app.job_queue.run_repeating(send_notification, interval=5, first=5)
+    app.job_queue.run_daily(send_notification, t)
 
     app.run_polling()
 
