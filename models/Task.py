@@ -1,7 +1,6 @@
 from datetime import datetime, timezone
 import cuid
-from sqlalchemy import Boolean, Column, ForeignKey, String, TIMESTAMP, func
-from sqlalchemy.dialects.sqlite import DATETIME
+from sqlalchemy import Boolean, Column, ForeignKey, String, DateTime, func
 from sqlalchemy.orm import relationship
 from db.database import Base
 import pytz
@@ -13,12 +12,12 @@ class Task(Base):
     id = Column(String, primary_key=True, default=cuid.cuid)
     task_name = Column(String, nullable=False)
     desc = Column(String, nullable=True)
-    deadline_ms = Column("deadline", String, nullable=False)
+    deadline = Column(DateTime, nullable=False)
     is_delete = Column(Boolean, default=False, nullable=False)
     is_to_send = Column(Boolean, default=False, nullable=False)
-    created_at = Column(String, default=func.now(), nullable=False)
+    created_at = Column(DateTime, default=func.now(), nullable=False)
     updated_at = Column(
-        String,
+        DateTime,
         default=func.now(),
         onupdate=func.now(),
         nullable=False,
@@ -32,9 +31,9 @@ class Task(Base):
     def __repr__(self):
         return f"<Task(id='{self.id}', task_name='{self.task_name}', deadline='{self.deadline}')>"
 
-    @property
-    def deadline(self) -> datetime:
-        phnom_penh_tz = pytz.timezone("Asia/Phnom_Penh")
-        utc_dt = datetime.fromtimestamp(self.deadline_ms / 1000, tz=timezone.utc)
-        local_dt = utc_dt.astimezone(phnom_penh_tz)
-        return local_dt
+    # @property
+    # def deadline(self) -> datetime:
+    #     phnom_penh_tz = pytz.timezone("Asia/Phnom_Penh")
+    #     utc_dt = datetime.fromtimestamp(self.deadline_ms / 1000, tz=timezone.utc)
+    #     local_dt = utc_dt.astimezone(phnom_penh_tz)
+    #     return local_dt
