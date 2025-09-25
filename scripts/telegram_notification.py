@@ -46,8 +46,8 @@ async def send_notification(context: CallbackContext):
                         continue
 
                     if (
-                        task.deadline.date() - today.date()
-                    ).days > user.within_days_to_send:
+                        task.reminder_deadline.date() - today.date()
+                    ).days > task.reminder_period_day:
                         continue
 
                     # Task to be send today
@@ -55,6 +55,7 @@ async def send_notification(context: CallbackContext):
                         "id": task.id,
                         "task_name": task.task_name,
                         "deadline": task.deadline,
+                        "reminder_deadline": task.reminder_deadline,
                         "category_name": category.category_name,
                     }
                     tasks_to_be_sent.append(task_to_sent)
@@ -71,11 +72,11 @@ async def send_notification(context: CallbackContext):
                 )
 
                 for task in tasks_to_be_sent:
-
                     msg = (
                         f"<b>Task</b> : <code>{task['task_name']}</code> \n"
                         f"<b>Category</b> : <code>{task['category_name']}</code> \n"
-                        f"<b>Deadline</b> : <code>{task['deadline'].strftime('%d-%b-%Y')}</code> ({(task['deadline'] - today).days} days left) \n\n"
+                        f"<b>Deadline</b> : <code>{task['deadline'].strftime('%d-%b-%Y')}</code> ({(task['deadline'] - today).days} days left) \n"
+                        f"<b>Reminder Deadline</b> : <code>{task['reminder_deadline'].strftime('%d-%b-%Y')}</code>\n\n"
                     )
                     telegram_message += msg
 

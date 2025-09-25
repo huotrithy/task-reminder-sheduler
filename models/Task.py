@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 import cuid
-from sqlalchemy import Boolean, Column, ForeignKey, String, DateTime, func
+from sqlalchemy import Boolean, Column, ForeignKey, Integer, String, DateTime, func
 from sqlalchemy.orm import relationship
 from db.database import Base
 import pytz
@@ -12,9 +12,13 @@ class Task(Base):
     id = Column(String, primary_key=True, default=cuid.cuid)
     task_name = Column(String, nullable=False)
     desc = Column(String, nullable=True)
-    deadline = Column(DateTime, nullable=False)
+    deadline = Column(DateTime, nullable=True)
     is_delete = Column(Boolean, default=False, nullable=False)
     is_to_send = Column(Boolean, default=False, nullable=False)
+
+    reminder_deadline = Column(DateTime, nullable=True)
+    reminder_period_day = Column(Integer, nullable=True)
+
     created_at = Column(DateTime, default=func.now(), nullable=False)
     updated_at = Column(
         DateTime,
