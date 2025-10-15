@@ -1,0 +1,18 @@
+services:
+  schedular:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: task_reminder_telegram_bot
+    image: ghcr.io/huotrithy/task_reminder_telegram_bot:v1.0.0
+
+    env_file:
+      - .env.production
+    restart: unless-stopped
+    networks:
+      - postgresql_database_network
+
+networks:
+  postgresql_database_network:
+    external: true
