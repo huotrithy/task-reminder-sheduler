@@ -59,10 +59,13 @@ async def process_user_notification(user: User, context: CallbackContext):
             telegram_username = (chat.first_name or "") + (
                 " " + chat.last_name if chat.last_name else ""
             )
-            telegram_message = (
+            header = (
                 f"Hello {telegram_username} \n"
                 "There are task that require your attention \n\n"
             )
+
+            messages = []
+            current_message = header
 
             for task in tasks_to_be_sent:
                 msg = (
@@ -71,11 +74,21 @@ async def process_user_notification(user: User, context: CallbackContext):
                     f"<b>Deadline</b> : <code>{task['deadline'].strftime('%d-%b-%Y')}</code> ({(task['deadline'] - today).days} days left) \n"
                     f"<b>Reminder Deadline</b> : <code>{task['reminder_deadline'].strftime('%d-%b-%Y')}</code>\n\n"
                 )
-                telegram_message += msg
 
-            await telegram_bot.send_message(
-                user.telegram_chat_id, telegram_message, parse_mode="HTML"
-            )
+                # Telegram message limit is 4096 characters. Chunks of 4000 are safer.
+                if len(current_message) + len(msg) > 4000:
+                    messages.append(current_message)
+                    current_message = msg  # Start new chunk with current task
+                else:
+                    current_message += msg
+
+            if current_message:
+                messages.append(current_message)
+
+            for msg in messages:
+                await telegram_bot.send_message(
+                    user.telegram_chat_id, msg, parse_mode="HTML"
+                )
 
             # After send success, log history
             s: Session
