@@ -1,3 +1,4 @@
+import logging
 from datetime import datetime
 from sqlalchemy import Result
 from sqlalchemy.orm import Session, selectinload
@@ -11,6 +12,87 @@ from models.Category import Category
 from models.Task import Task
 from models.NotificationHistory import NotificationHistory
 
+logger = logging.getLogger(__name__)
+
+
+async def process_user_notification(user: User, context: CallbackContext):
+    """Process and send notifications for a single user."""
+    today = datetime.now()
+    try:
+        tasks_to_be_sent = []
+
+        if not user.telegram_chat_id:
+            return
+
+        category: Category
+        for category in user.categories:
+
+            task: Task
+            for task in category.tasks:
+
+                if task.is_delete == True:
+                    continue
+
+                if task.is_to_send == False:
+                    continue
+
+                if (
+                    task.reminder_deadline.date() - today.date()
+                ).days > task.reminder_period_day:
+                    continue
+
+                # Task to be send today
+                task_to_sent = {
+                    "id": task.id,
+                    "task_name": task.task_name,
+                    "deadline": task.deadline,
+                    "reminder_deadline": task.reminder_deadline,
+                    "category_name": category.category_name,
+                }
+                tasks_to_be_sent.append(task_to_sent)
+
+        telegram_bot: Bot = context.bot
+
+        if tasks_to_be_sent:
+
+            chat = await telegram_bot.get_chat(user.telegram_chat_id)
+            telegram_username = (chat.first_name or "") + (
+                " " + chat.last_name if chat.last_name else ""
+            )
+            telegram_message = (
+                f"Hello {telegram_username} \n"
+                "There are task that require your attention \n\n"
+            )
+
+            for task in tasks_to_be_sent:
+                msg = (
+                    f"<b>Task</b> : <code>{task['task_name']}</code> \n"
+                    f"<b>Category</b> : <code>{task['category_name']}</code> \n"
+                    f"<b>Deadline</b> : <code>{task['deadline'].strftime('%d-%b-%Y')}</code> ({(task['deadline'] - today).days} days left) \n"
+                    f"<b>Reminder Deadline</b> : <code>{task['reminder_deadline'].strftime('%d-%b-%Y')}</code>\n\n"
+                )
+                telegram_message += msg
+
+            await telegram_bot.send_message(
+                user.telegram_chat_id, telegram_message, parse_mode="HTML"
+            )
+
+            # After send success, log history
+            s: Session
+            async with get_session() as s:
+                for task in tasks_to_be_sent:
+                    history = NotificationHistory(
+                        task_name=task["task_name"],
+                        deadline=task["deadline"],
+                        category_name=task["category_name"],
+                        task_id=task["id"],
+                    )
+                    s.add(history)
+                await s.commit()
+
+    except Exception as e:
+        logger.error(f"Fail to send notification for user {user.id}: {e}", exc_info=True)
+
 
 async def send_notification(context: CallbackContext):
 
@@ -22,79 +104,6 @@ async def send_notification(context: CallbackContext):
         result: Result = await s.execute(query)
         users = result.scalars().all()
 
-    today = datetime.now()
-
     user: User
     for user in users:
-
-        try:
-            tasks_to_be_sent = []
-
-            if not user.telegram_chat_id:
-                continue
-
-            category: Category
-            for category in user.categories:
-
-                task: Task
-                for task in category.tasks:
-
-                    if task.is_delete == True:
-                        continue
-
-                    if task.is_to_send == False:
-                        continue
-
-                    if (
-                        task.reminder_deadline.date() - today.date()
-                    ).days > task.reminder_period_day:
-                        continue
-
-                    # Task to be send today
-                    task_to_sent = {
-                        "id": task.id,
-                        "task_name": task.task_name,
-                        "deadline": task.deadline,
-                        "reminder_deadline": task.reminder_deadline,
-                        "category_name": category.category_name,
-                    }
-                    tasks_to_be_sent.append(task_to_sent)
-
-            telegram_bot: Bot = context.bot
-
-            if tasks_to_be_sent:
-
-                chat = await telegram_bot.get_chat(user.telegram_chat_id)
-                telegram_username = chat.first_name + chat.last_name
-                telegram_message = (
-                    f"Hello {telegram_username} \n"
-                    "There are task that require your attention \n\n"
-                )
-
-                for task in tasks_to_be_sent:
-                    msg = (
-                        f"<b>Task</b> : <code>{task['task_name']}</code> \n"
-                        f"<b>Category</b> : <code>{task['category_name']}</code> \n"
-                        f"<b>Deadline</b> : <code>{task['deadline'].strftime('%d-%b-%Y')}</code> ({(task['deadline'] - today).days} days left) \n"
-                        f"<b>Reminder Deadline</b> : <code>{task['reminder_deadline'].strftime('%d-%b-%Y')}</code>\n\n"
-                    )
-                    telegram_message += msg
-
-                await telegram_bot.send_message(
-                    user.telegram_chat_id, telegram_message, parse_mode="HTML"
-                )
-
-                # After send success, log history
-                s: Session
-                async with get_session() as s:
-                    for task in tasks_to_be_sent:
-                        history = NotificationHistory(
-                            task_name=task["task_name"],
-                            deadline=task["deadline"],
-                            category_name=task["category_name"],
-                            task_id=task["id"],
-                        )
-                        s.add(history)
-
-        except Exception as e:
-            print("Fail to send notification: ", e)
+        await process_user_notification(user, context)
