@@ -15,6 +15,18 @@ from models.NotificationHistory import NotificationHistory
 
 logger = logging.getLogger(__name__)
 
+# Longest user-entered value shown in a message, so one task always fits in a
+# single Telegram message (4096 char limit).
+MAX_FIELD_LENGTH = 500
+
+
+def _safe_text(value) -> str:
+    """Truncate overly long text and escape it for Telegram HTML parse mode."""
+    text = str(value or "")
+    if len(text) > MAX_FIELD_LENGTH:
+        text = text[: MAX_FIELD_LENGTH - 3] + "..."
+    return html.escape(text)
+
 
 async def process_user_notification(user: User, context: CallbackContext):
     """Process and send notifications for a single user."""
@@ -63,7 +75,7 @@ async def process_user_notification(user: User, context: CallbackContext):
                 " " + chat.last_name if chat.last_name else ""
             )
             header = (
-                f"Hello {telegram_username} \n"
+                f"Hello {html.escape(telegram_username)} \n"
                 "There are task that require your attention \n\n"
             )
 
@@ -72,13 +84,16 @@ async def process_user_notification(user: User, context: CallbackContext):
 
             for task in tasks_to_be_sent:
                 msg = (
-                    f"<b>Task</b> : <code>{task['task_name']}</code> \n"
-                    f"<b>Category</b> : <code>{task['category_name']}</code> \n"
-                    f"<b>Deadline</b> : <code>{task['deadline'].strftime('%d-%b-%Y')}</code> ({(task['deadline'] - today).days} days left) \n"
-                    f"<b>Reminder Deadline</b> : <code>{task['reminder_deadline'].strftime('%d-%b-%Y')}</code>\n"
+                    f"<b>Task</b> : <code>{_safe_text(task['task_name'])}</code> \n"
+                    f"<b>Category</b> : <code>{_safe_text(task['category_name'])}</code> \n"
                 )
+                if task["deadline"]:
+                    msg += f"<b>Deadline</b> : <code>{task['deadline'].strftime('%d-%b-%Y')}</code> ({(task['deadline'] - today).days} days left) \n"
+                else:
+                    msg += "<b>Deadline</b> : <code>Not set</code> \n"
+                msg += f"<b>Reminder Deadline</b> : <code>{task['reminder_deadline'].strftime('%d-%b-%Y')}</code>\n"
                 if task["confirm_by"]:
-                    msg += f"<b>Confirm By</b> : <code>{html.escape(task['confirm_by'])}</code>\n"
+                    msg += f"<b>Confirm By</b> : <code>{_safe_text(task['confirm_by'])}</code>\n"
                 if task["confirm_by_date"]:
                     msg += f"<b>Confirm By Date</b> : <code>{task['confirm_by_date'].strftime('%d-%b-%Y %H:%M')}</code>\n"
                 msg += "\n"
@@ -104,7 +119,8 @@ async def process_user_notification(user: User, context: CallbackContext):
                 for task in tasks_to_be_sent:
                     history = NotificationHistory(
                         task_name=task["task_name"],
-                        deadline=task["deadline"],
+                        # column is NOT NULL; fall back for tasks without a deadline
+                        deadline=task["deadline"] or task["reminder_deadline"],
                         category_name=task["category_name"],
                         task_id=task["id"],
                     )
