@@ -1,3 +1,4 @@
+import html
 import logging
 from datetime import datetime
 from sqlalchemy import Result
@@ -48,6 +49,8 @@ async def process_user_notification(user: User, context: CallbackContext):
                     "deadline": task.deadline,
                     "reminder_deadline": task.reminder_deadline,
                     "category_name": category.category_name,
+                    "confirm_by": task.confirm_by,
+                    "confirm_by_date": task.confirm_by_date,
                 }
                 tasks_to_be_sent.append(task_to_sent)
 
@@ -72,8 +75,13 @@ async def process_user_notification(user: User, context: CallbackContext):
                     f"<b>Task</b> : <code>{task['task_name']}</code> \n"
                     f"<b>Category</b> : <code>{task['category_name']}</code> \n"
                     f"<b>Deadline</b> : <code>{task['deadline'].strftime('%d-%b-%Y')}</code> ({(task['deadline'] - today).days} days left) \n"
-                    f"<b>Reminder Deadline</b> : <code>{task['reminder_deadline'].strftime('%d-%b-%Y')}</code>\n\n"
+                    f"<b>Reminder Deadline</b> : <code>{task['reminder_deadline'].strftime('%d-%b-%Y')}</code>\n"
                 )
+                if task["confirm_by"]:
+                    msg += f"<b>Confirm By</b> : <code>{html.escape(task['confirm_by'])}</code>\n"
+                if task["confirm_by_date"]:
+                    msg += f"<b>Confirm By Date</b> : <code>{task['confirm_by_date'].strftime('%d-%b-%Y %H:%M')}</code>\n"
+                msg += "\n"
 
                 # Telegram message limit is 4096 characters. Chunks of 4000 are safer.
                 if len(current_message) + len(msg) > 4000:

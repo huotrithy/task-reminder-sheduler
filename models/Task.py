@@ -19,6 +19,9 @@ class Task(Base):
     reminder_deadline = Column(DateTime, nullable=True)
     reminder_period_day = Column(Integer, nullable=True)
 
+    confirm_by = Column(String, nullable=True)
+    confirm_by_date = Column(DateTime, nullable=True)
+
     created_at = Column(DateTime, default=func.now(), nullable=False)
     updated_at = Column(
         DateTime,

@@ -5,7 +5,7 @@ services:
       dockerfile: Dockerfile
 
     container_name: task_reminder_telegram_bot
-    image: ghcr.io/huotrithy/task_reminder_telegram_bot:v1.0.0
+    image: ghcr.io/huotrithy/task_reminder_telegram_bot:v1.1.0
 
     env_file:
       - .env.production
